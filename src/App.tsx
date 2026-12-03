@@ -12,6 +12,7 @@ import {
   FileDown,
   FileSpreadsheet,
   FolderArchive,
+  GraduationCap,
   Loader2,
   Magnet,
   Sparkles,
@@ -24,6 +25,7 @@ import { MonthlyPresetsModal } from './components/MonthlyPresetsModal';
 import { SignatureCropModal } from './components/SignatureCropModal';
 import { SignatureUploader } from './components/SignatureUploader';
 import { TemplateUploadCard } from './components/TemplateUploadCard';
+import { TutorialSection } from './components/TutorialSection';
 import { cloneAllDefaultLayouts, cloneDefaultLayout } from './defaults';
 import type {
   CertificateMode,
@@ -121,6 +123,7 @@ export default function App() {
 
   // Mode & UI state
   const [mode, setMode] = useState<CertificateMode>(initialForm.mode);
+  const [activeView, setActiveView] = useState<'studio' | 'tutorial'>('studio');
   const [trialPreviewSlot, setTrialPreviewSlot] = useState<
     'trial-participant' | 'trial-winner'
   >('trial-participant');
@@ -762,10 +765,11 @@ export default function App() {
               type="button"
               onClick={() => {
                 setMode('product-trials');
+                setActiveView('studio');
                 setSelectedFieldId('name');
               }}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${
-                mode === 'product-trials'
+                activeView === 'studio' && mode === 'product-trials'
                   ? 'bg-white text-blue-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
@@ -777,16 +781,29 @@ export default function App() {
               type="button"
               onClick={() => {
                 setMode('product-understanding');
+                setActiveView('studio');
                 setSelectedFieldId('name');
               }}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${
-                mode === 'product-understanding'
+                activeView === 'studio' && mode === 'product-understanding'
                   ? 'bg-white text-blue-700 shadow-xs'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               <BookOpen className="h-4 w-4" />
               Product Understanding
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveView('tutorial')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${
+                activeView === 'tutorial'
+                  ? 'bg-white text-blue-700 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <GraduationCap className="h-4 w-4" />
+              Tutorial
             </button>
           </div>
 
@@ -807,7 +824,16 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Two-Column Studio */}
+      {/* Main Content: Illustrated Tutorial OR Two-Column Studio */}
+      {activeView === 'tutorial' ? (
+        <TutorialSection
+          onStartMode={(targetMode) => {
+            setMode(targetMode);
+            setActiveView('studio');
+            setSelectedFieldId('name');
+          }}
+        />
+      ) : (
       <main className="mx-auto grid max-w-[1440px] grid-cols-1 gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12">
         {/* LEFT COLUMN: Controls & Inputs */}
         <section className="space-y-5 lg:col-span-5 xl:col-span-4">
@@ -1527,6 +1553,7 @@ export default function App() {
           />
         </section>
       </main>
+      )}
 
       {/* Signature Crop Modal */}
       <SignatureCropModal
